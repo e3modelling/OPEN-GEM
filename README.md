@@ -1,10 +1,12 @@
-## Overview
-*OPEN-GEM* is an open source multi-regional, multi-sectoral general equilibrium model covering the economy, energy and environment. It is formulated as a mixed complementarity problem (MCP) and solved recursively (period by period, 2017–2050 in 5-year steps), fully accounting for intersectoral and interregional trade in goods.
+# OPEN-GEM
+*This repository displays the status of development for the OPEN-GEM within the TRANSIENCE project (Task 4.1).*
 
 ## Acknowledgements
 The module development is funded from the European Union’s Horizon programme under Grant Agreement No. 101137606 (TRANSIENCE). 
 The responsibility for the content lies solely with the contributors.
 
+## Overview
+*OPEN-GEM* is an open source multi-regional, multi-sectoral general equilibrium model covering the economy, energy and environment. It is formulated as a mixed complementarity problem (MCP) and solved recursively (period by period, 2017–2050 in 5-year steps), fully accounting for intersectoral and interregional trade in goods.
 
 ## Prerequisites
 1. **GAMS and a GAMS licence.** OPEN-GEM is written in GAMS (General Algebraic Modelling System). A valid licence is required, with a solver able to handle MCP models (e.g. PATH). The `gams` executable must be on your `PATH` if you use the run script.
@@ -95,6 +97,9 @@ $if %scen_type% == "1"  $setglobal scen_name "CHM_REC";
 ```
 
 then run the model.
+
+## Tutorial: running the chemical recycling scenario
+A step-by-step example (running the `CHM_REC` scenario from a fresh installation and finding the results) is available in the [tutorial](tutorial/tutorial.md).
 
 ## Outputs
 - `MODEL\OPEN_GEM_REPORT.gdx`: report parameters `REPORT_MACRO` and `REPORT_SECTOR`.
