@@ -1,0 +1,8 @@
+{
+  "_comment": "FORECAST-Sites region (ISO2) -> OPEN-GEM country (COTT). null = not an individual OPEN-GEM country, excluded from outputs.",
+  "AT": "AUT", "BE": "BEL", "BG": "BGR", "CY": "CYP", "CZ": "CZE", "DE": "DEU", "DK": "DNK",
+  "EE": "EST", "ES": "ESP", "FI": "FIN", "FR": "FRA", "GR": "GRC", "EL": "GRC", "HR": "HRV",
+  "HU": "HUN", "IE": "IRL", "IT": "ITA", "LT": "LTU", "LU": "LUX", "LV": "LVA", "MT": "MLT",
+  "NL": "NLD", "PL": "POL", "PT": "PRT", "RO": "ROU", "SK": "SVK", "SI": "SVN", "SE": "SWE",
+  "CH": null, "GB": null, "NO": null
+}

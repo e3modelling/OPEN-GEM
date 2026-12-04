@@ -1,3 +1,4 @@
+# File types
 *.gsp
 *.log
 *.log~*
@@ -5,7 +6,27 @@
 *.lxi
 *.gdx
 
+*.zip
 
+
+# Folders
 *225*
 GTAP_Database/
+Partner_Data/processed_partner_data
+Partner_Data/raw_partner_data/forecast_sites/output_v1.3/output_steel_eumfa_2025_2050_transience_steel_20261110_1703/shape_file_2040_scenario_1
+Partner_Data/raw_partner_data/forecast_sites/output_v1.3/output_steel_eumfa_2025_2050_transience_steel_20261110_1703/shape_file_2040_scenario_2
+Partner_Data/raw_partner_data/forecast_sites/output_v1.3/output_steel_eumfa_2025_2050_transience_steel_20261110_1703/shape_file_2045_scenario_1
+Partner_Data/raw_partner_data/forecast_sites/output_v1.3/output_steel_eumfa_2025_2050_transience_steel_20261110_1703/shape_file_2045_scenario_2
+Partner_Data/raw_partner_data/forecast_sites/output_v1.3/output_steel_eumfa_2025_2050_transience_steel_20261110_1703/shape_file_2050_scenario_1
+Partner_Data/raw_partner_data/forecast_sites/output_v1.3/output_steel_eumfa_2025_2050_transience_steel_20261110_1703/shape_file_2050_scenario_2
+
+# FORECAST-Sites run: ignore everything except the four steel files
+Partner_Data/raw_partner_data/forecast_sites/output_v1.3/output_steel_eumfa_2025_2050_transience_steel_20261110_1703/*
+!Partner_Data/raw_partner_data/forecast_sites/output_v1.3/output_steel_eumfa_2025_2050_transience_steel_20261110_1703/steel_final_energy.xlsx
+!Partner_Data/raw_partner_data/forecast_sites/output_v1.3/output_steel_eumfa_2025_2050_transience_steel_20261110_1703/steel_investments.xlsx
+!Partner_Data/raw_partner_data/forecast_sites/output_v1.3/output_steel_eumfa_2025_2050_transience_steel_20261110_1703/steel_production.xlsx
+!Partner_Data/raw_partner_data/forecast_sites/output_v1.3/output_steel_eumfa_2025_2050_transience_steel_20261110_1703/steel_production_cost.xlsx
+
+
+# Individual files
 OPEN_GEM_REPORT.xlsx

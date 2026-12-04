@@ -1,0 +1,11 @@
+{
+  "_comment": "FORECAST-Sites steel technology -> steel route",
+  "BF-BOF": "Primary",
+  "BF-BOF-CCS": "Primary",
+  "DRI-NG-EAF": "Primary",
+  "DRI-NG-EAF-CCS": "Primary",
+  "DRI-H2-EAF": "Primary",
+  "DRI-H2-EAF-CCS": "Primary",
+  "Secondary EAF": "Secondary",
+  "Secondary EAF-CCS": "Secondary"
+}
