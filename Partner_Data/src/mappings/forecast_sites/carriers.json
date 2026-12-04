@@ -1,0 +1,7 @@
+{
+  "_comment": "FORECAST-Sites final energy carrier -> OPEN-GEM PR. null = no OPEN-GEM energy sector (excluded and reported).",
+  "Electricity": "ENE05",
+  "Hard coal": "ENE01",
+  "Natural Gas": "ENE04",
+  "Hydrogen": null
+}

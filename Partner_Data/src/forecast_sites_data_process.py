@@ -17,6 +17,10 @@ Step 2: OPEN-GEM A_XD (production volume) from MODEL/output.gdx
        Countries/sectors without FORECAST-Sites data keep the OPEN-GEM values (see column 'source').
     NOTE: the gdx must come from the Baseline run (scen_type = 0).
 
+Step 3: steel_final_energy.xlsx
+    -> processed_partner_data/forecast_sites/forecast_sites_steel_final_energy.csv  (fuel mix by country, IND17/IND18 and OPEN-GEM energy sector, Mtoe/year)
+       Conversion: 1 Mtoe = 41.868 PJ. Carriers mapped to null in carriers.json (e.g. Hydrogen) are excluded and reported.
+
 Folder structure (Partner_Data/):
     raw_partner_data/forecast_sites/<FS_VERSION>/<FS_RUN>/   FORECAST-Sites raw outputs (input)
     processed_partner_data/forecast_sites/                   processed CSVs (output)
@@ -27,6 +31,7 @@ Mappings (editable JSON) in src/mappings/forecast_sites/:
     countries.json     FORECAST region (ISO2) -> OPEN-GEM COTT (null = excluded)
     technologies.json  FORECAST technology    -> Primary / Secondary
     sectors.json       Primary / Secondary    -> OPEN-GEM PR code
+    carriers.json      FORECAST energy carrier -> OPEN-GEM PR energy code (null = excluded)
 
 Validation (always active): mapped COTT/PR targets are checked against SETS_OPENGEM_REC.xlsx.
 The run stops if the sets file is missing or if the mapping JSONs no longer match it.
@@ -56,6 +61,7 @@ GDX_UNIT = "b USD2017 (volume)"
 GDXDUMP_EXE = None                                                    # Example: r"C:\GAMS\47\gdxdump.exe" (None = search PATH / common locations)
 BASE_YEAR = 2025
 ID_COLS = ["model", "scenario", "region", "variable", "unit"]
+FE_UNIT_IN, FE_UNIT_OUT, PJ_PER_MTOE = "PJ/year", "Mtoe/year", 41.868  # final energy conversion
 
 
 # ------------------------------------------------------------------ helpers
@@ -64,8 +70,8 @@ def load_map(name):
     return {k: v for k, v in m.items() if not k.startswith("_")}
 
 
-def validate_against_sets(sets_path, cmap, smap):
-    """Check that mapped countries/sectors exist in the OPEN-GEM sets workbook (COTT and PR sheets). Always active; stops on failure."""
+def validate_against_sets(sets_path, cmap, smap, emap):
+    """Check that mapped countries/sectors/carriers exist in the OPEN-GEM sets workbook (COTT and PR sheets). Always active; stops on failure."""
     sets_path = Path(sets_path).resolve()
     if not sets_path.exists():
         sys.exit(f"[ERROR] Sets file not found, validation cannot run: {sets_path}\n"
@@ -75,11 +81,13 @@ def validate_against_sets(sets_path, cmap, smap):
     cott_set, pr_set = set(cott["COTT"]), set(pr["PR"])
     bad_c = sorted({v for v in cmap.values() if v and v not in cott_set})
     bad_s = sorted({v for v in smap.values() if v not in pr_set})
-    if bad_c or bad_s:
+    bad_e = sorted({v for v in emap.values() if v and v not in pr_set})
+    if bad_c or bad_s or bad_e:
         msg = [f"[ERROR] Mapping files need to be updated: the JSON mappings do not match {sets_path.name} anymore.",
                f"        Sets file: {sets_path}"]
         if bad_c: msg.append(f"  - {(MAP_DIR / 'countries.json').resolve()}\n      COTT codes not in sheet 'COTT': {bad_c}")
         if bad_s: msg.append(f"  - {(MAP_DIR / 'sectors.json').resolve()}\n      PR codes not in sheet 'PR': {bad_s}")
+        if bad_e: msg.append(f"  - {(MAP_DIR / 'carriers.json').resolve()}\n      PR codes not in sheet 'PR': {bad_e}")
         sys.exit("\n".join(msg))
     print('')
     print(f"[INFO] Mappings validated against {sets_path}")
@@ -98,8 +106,8 @@ def read_forecast(path, quantity):
     return df, years
 
 
-def aggregate(df, years, cmap, tmap, smap):
-    """Map regions/technologies to OPEN-GEM countries/sectors and sum (missing = 0)."""
+def aggregate(df, years, cmap, tmap, smap, extra_keys=()):
+    """Map regions/technologies to OPEN-GEM countries/sectors and sum (missing = 0). extra_keys: further grouping columns (e.g. carrier)."""
     unk_t = sorted(set(df["technology"]) - set(tmap))
     if unk_t: sys.exit(f"[ERROR] Technologies without mapping (add to technologies.json): {unk_t}")
     unk_r = sorted(set(df["region"]) - set(cmap))
@@ -112,13 +120,13 @@ def aggregate(df, years, cmap, tmap, smap):
     df = df.assign(country=df["region"].map(cmap), sector=df["technology"].map(tmap).map(smap))
     df = df.dropna(subset=["country", "sector"])
 
-    keys = ["model", "scenario", "country", "sector"]
+    keys = ["model", "scenario", "country", "sector"] + list(extra_keys)
     units = df.groupby(keys)["unit"].nunique()
     if (units > 1).any(): sys.exit(f"[ERROR] Mixed units within aggregation groups:\n{units[units > 1]}")
 
     out = df.groupby(keys + ["unit"], as_index=False)[years].sum(min_count=1)
     out[years] = out[years].fillna(0.0)          # technology absent in a year = 0 production
-    return out.sort_values(["scenario", "country", "sector"]).reset_index(drop=True)
+    return out.sort_values(["scenario", "country", "sector"] + list(extra_keys)).reset_index(drop=True)
 
 
 def growth_vs_base(df, years, base=BASE_YEAR):
@@ -133,6 +141,7 @@ def growth_vs_base(df, years, base=BASE_YEAR):
 def add_descriptions(df, cdesc, sdesc):
     if cdesc: df.insert(df.columns.get_loc("country") + 1, "country_desc", df["country"].map(cdesc))
     if sdesc: df.insert(df.columns.get_loc("sector") + 1, "sector_desc", df["sector"].map(sdesc))
+    if sdesc and "carrier" in df.columns: df.insert(df.columns.get_loc("carrier") + 1, "carrier_desc", df["carrier"].map(sdesc))
     return df
 
 
@@ -282,6 +291,43 @@ def process_opengem_axd(gdx_path, output_dir, grow, fs_years, smap, cdesc, sdesc
     return axd, adj
 
 
+def process_final_energy(input_dir, output_dir, cmap, tmap, smap, emap, cdesc, sdesc):
+    """Fuel mix by country, IND17/IND18 and OPEN-GEM energy sector in Mtoe/year. 'variable' = '<technology>|Final Energy|<carrier>'."""
+    src = input_dir / "steel_final_energy.xlsx"
+    df = pd.read_excel(src)
+    years = [c for c in df.columns if c not in ID_COLS]
+    df = df.rename(columns={c: int(c) for c in years}); years = [int(c) for c in years]
+    parts = df["variable"].str.split("|", n=2, expand=True)
+    df["technology"], df["quantity"], df["fs_carrier"] = parts[0].str.strip(), parts[1].str.strip(), parts[2].str.strip()
+    df = df[df["quantity"] == "Final Energy"].copy()
+    print('')
+    print(f"[INFO] {src.name}: {len(df)} rows, scenarios {sorted(df['scenario'].unique())}, years {years}")
+
+    bad_u = sorted(set(df["unit"]) - {FE_UNIT_IN})
+    if bad_u: sys.exit(f"[ERROR] Unexpected final energy units {bad_u}; expected {FE_UNIT_IN}")
+    unk_e = sorted(set(df["fs_carrier"]) - set(emap))
+    if unk_e: sys.exit(f"[ERROR] Energy carriers without mapping (add to carriers.json): {unk_e}")
+
+    excl = df[df["fs_carrier"].map(emap).isna()]
+    if not excl.empty:
+        tot = excl.groupby(["scenario", "fs_carrier"])[years].sum().div(PJ_PER_MTOE)
+        print('')
+        print(f"[WARN] Carriers mapped to null in carriers.json are excluded from the fuel mix (totals over all regions, {FE_UNIT_OUT}):")
+        print(tot.round(4).to_string())
+
+    df = df[df["fs_carrier"].map(emap).notna()].assign(carrier=lambda d: d["fs_carrier"].map(emap))
+    fe = aggregate(df, years, cmap, tmap, smap, extra_keys=("carrier",))
+    fe[years] = fe[years] / PJ_PER_MTOE
+    fe["unit"] = FE_UNIT_OUT
+
+    f5 = output_dir / "forecast_sites_steel_final_energy.csv"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    add_descriptions(fe.copy(), cdesc, sdesc).to_csv(f5, index=False)
+    print('')
+    print(f"[INFO] Written: {f5}")
+    return fe
+
+
 def main():
     ap = argparse.ArgumentParser(description="Aggregate FORECAST-Sites steel data to OPEN-GEM countries/sectors.")
     ap.add_argument("--input-dir", type=Path, default=DEF_INPUT, help="Folder with FORECAST-Sites xlsx files")
@@ -291,9 +337,11 @@ def main():
     a = ap.parse_args()
 
     cmap, tmap, smap = load_map("countries.json"), load_map("technologies.json"), load_map("sectors.json")
-    cdesc, sdesc = validate_against_sets(a.sets, cmap, smap)
+    emap = load_map("carriers.json")
+    cdesc, sdesc = validate_against_sets(a.sets, cmap, smap, emap)
     prod, grow, fs_years = process_production(a.input_dir, a.output_dir, cmap, tmap, smap, cdesc, sdesc)
     process_opengem_axd(a.gdx, a.output_dir, grow, fs_years, smap, cdesc, sdesc)
+    process_final_energy(a.input_dir, a.output_dir, cmap, tmap, smap, emap, cdesc, sdesc)
 
 
 if __name__ == "__main__":
