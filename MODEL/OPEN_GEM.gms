@@ -28,14 +28,14 @@ $setglobal finalyear   "2050"
 $setglobal uperiod     "5"
 
 Set
-rtime(stime)  Μodel periods incl. calibration and pre-calibration period /2016,2017,2020,2025,2030,2035,2040,2045,2050/
+rtime(stime)  Μodel periods incl. calibration and pre-calibration period /2016,2017,2025,2030,2035,2040,2045,2050/
 rtime2(stime) Μodel periods after calibration periods                    
 an(stime)     Time set used in recursive runs                            
 ;
 
 ttime(rtime) = rtime.val;
-ttime1(rtime)$((rtime.val < %finalyear%) and ((%finalyear% ge 2020))) = ttime(rtime+1);
-ttime1(rtime)$((rtime.val = %finalyear%) and ((%finalyear% ge 2020))) = ttime(rtime)+%uperiod%;
+ttime1(rtime)$((rtime.val < %finalyear%) and ((%finalyear% ge 2025))) = ttime(rtime+1);
+ttime1(rtime)$((rtime.val = %finalyear%) and ((%finalyear% ge 2025))) = ttime(rtime)+%uperiod%;
 
 * Running Period after the base year
 rtime2(rtime)$(rtime.val >  byear.val) = yes;
@@ -59,7 +59,7 @@ $if %scen_type% == "0"  $setglobal scen_name "BASE";
 *$if %scen_type% == "1"  $setglobal scen_name "CHM_REC";
 *$if %scen_type% == "1"  $setglobal scen_name "CHM_REC_OIL";
 *$if %scen_type% == "1"  $setglobal scen_name "CHM_REC_INV";
-* $if %scen_type% == "1"  $setglobal scen_name "CHM_REC_INV_OIL";
+*$if %scen_type% == "1"  $setglobal scen_name "CHM_REC_INV_OIL";
 
 * Load the Baseline Assumptions
 $include '%path%\06_Baseline_Assumptions.gms';
