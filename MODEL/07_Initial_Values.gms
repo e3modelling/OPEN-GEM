@@ -70,3 +70,7 @@ RLTLRWORLD.l(rtime)$(ord(RTIME) eQ CURyearP-INITyear+2)          =RLTLRWORLD.l(r
 TXENV.l(br,cott,rtime)$(ord(RTIME) eQ CURyearP-INITyear+2)       =TXENV.l(br,cott,rtime-1);
 TXENVH.l(cott,rtime)$(ord(RTIME) eQ CURyearP-INITyear+2)         =TXENVH.l(cott,rtime-1); 
 
+* Scale the capital start to the available stock (removes the EEQUICAPITAL crash residual)
+A_KAV.l(pr,cott,rtime)$(ord(RTIME) eq CURyearP-INITyear+2 and sum(br, A_KAV.l(br,cott,rtime-1)))
+   = A_KAV.l(pr,cott,rtime-1) * sum(br, A_KAVC.l(br,cott,rtime-1))
+                              / sum(br, A_KAV.l(br,cott,rtime-1));

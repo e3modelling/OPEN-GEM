@@ -40,7 +40,7 @@ $load    map_sec
 $load    map_reg
 $gdxin
 
-Alias (cott,cutt,er,cr,cs), (pr,br), (se,sr);
+Alias (cott,cutt,er,cr,cs), (pr,br,pr1), (se,sr);
 
 * OPEN-GEM Parameters
 * ------------------------------------------------- Parameters --------------------------------------------------------*

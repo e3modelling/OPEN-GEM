@@ -3,18 +3,20 @@ $TITLE  OPEN-GEM - An Open General Equilibrium Model
 * Database
 *######################################################################################################################*
 * Select the working directory
-$setglobal path  ".\";
+$setglobal path  ".\MODEL\";
 
 * ------------- Switch for activating - Model Developments ------------*
 * Switch for adding the chemical recycling sector
-$setglobal sw_CHM_REC "1";
+* Include chemical recycling? (0: No, 1: Yes)
+$setglobal sw_CHM_REC   "1";
 
 * ---------------------------------------------------------------------*
 * Raw Data
 $include '%path%01_Database.gms';
 * Mapping
 $include '%path%02_OPENGEM_Mapping.gms';
-                     
+
+
 *######################################################################################################################*
 * OPEN-GEM Model Calibration
 *######################################################################################################################*
