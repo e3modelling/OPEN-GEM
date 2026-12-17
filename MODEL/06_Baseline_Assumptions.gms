@@ -76,7 +76,17 @@ $setglobal sw_REMIND "1";
 Parameters
 base_tgm_REMIND(pr,br,cott,stime)
 base_theta_dmpr_REMIND(pr,br,cott,stime)
+base_beta_share_REMIND(pr,cott,cutt,stime)
+base_delta_share_REMIND(pr,cott,stime)
 ;
 
-$if %sw_REMIND% == "1"  execute_load    '%path%\External_Links\Remind\OPENGEM_REMIND_input.gdx', base_theta_dmpr_REMIND = theta_dmpr_REMIND;
+$if %sw_REMIND% == "1"  execute_load    '%path%\External_Links\Remind\OPENGEM_REMIND_input.gdx', base_theta_dmpr_REMIND = theta_dmpr_REMIND, base_beta_share_REMIND = beta_share_REMIND, base_delta_share_REMIND = delta_share_REMIND;
 $if %sw_REMIND% == "1"  theta_dmpr(pr,br,cott,an)$sum(pr1, base_theta_dmpr_REMIND(pr1,br,cott,an)) = base_theta_dmpr_REMIND(pr,br,cott,an);
+$if %sw_REMIND% == "1"  betashare(br,cott,cutt,an)$((an.val >= 2025) and base_beta_share_REMIND(br,cott,cutt,an)) = base_beta_share_REMIND(br,cott,cutt,an)**(1/sigmai(br,cott,an));
+$if %sw_REMIND% == "1"  deltashare(pr,cott,an)$((an.val >= 2025) and base_delta_share_REMIND(pr,cott,an)) = base_delta_share_REMIND(pr,cott,an);
+$if %sw_REMIND% == "1"  ac(br,cott,an)$((an.val >= 2025) and base_delta_share_REMIND(br,cott,an)) = ((deltashare(br,cott,an)**sigmax(br,cott,byear)*P_IMP.l(br,cott,byear)**(1-sigmax(br,cott,byear)) + (1-deltashare(br,cott,an))**(sigmax(br,cott,byear))*P_XD.l(br,cott,byear)**(1-sigmax(br,cott,byear)))**(1/(1-sigmax(br,cott,byear))) )/P_Y.l(br,cott,byear);
+
+
+
+
+

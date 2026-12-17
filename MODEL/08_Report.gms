@@ -252,18 +252,18 @@ IS_Common_Report("REMIND","IND31","IND18",cott_REM,an) = IS_Common_Report("REMIN
 
 
 IS_Common_Report("REMIND","IND35","Total",cott_REM,an) = IS_Common_Report("REMIND","IND35","IND17",cott_REM,an) 
-                                                    + IS_Common_Report("REMIND","IND35","IND18",cott_REM,an) ;
+                                                       + IS_Common_Report("REMIND","IND35","IND18",cott_REM,an) ;
 IS_Common_Report("REMIND","IND33","Total",cott_REM,an) = IS_Common_Report("REMIND","IND33","IND17",cott_REM,an) 
-                                                    + IS_Common_Report("REMIND","IND33","IND18",cott_REM,an) ;
+                                                       + IS_Common_Report("REMIND","IND33","IND18",cott_REM,an) ;
 IS_Common_Report("REMIND","IND31","Total",cott_REM,an) = IS_Common_Report("REMIND","IND31","IND17",cott_REM,an) 
-                                                    + IS_Common_Report("REMIND","IND31","IND18",cott_REM,an) ;
+                                                       + IS_Common_Report("REMIND","IND31","IND18",cott_REM,an) ;
 
 IS_Common_Report("REMIND","IND35","Total",cott_REM,an) = IS_Common_Report("REMIND","IND35","Total",cott_REM,an)
-                                                    / IS_Common_Report("REMIND","IND35","Total",cott_REM,"2025");
+                                                       / IS_Common_Report("REMIND","IND35","Total",cott_REM,"2025");
 IS_Common_Report("REMIND","IND33","Total",cott_REM,an) = IS_Common_Report("REMIND","IND33","Total",cott_REM,an)
-                                                    / IS_Common_Report("REMIND","IND33","Total",cott_REM,"2025");
+                                                       / IS_Common_Report("REMIND","IND33","Total",cott_REM,"2025");
 IS_Common_Report("REMIND","IND31","Total",cott_REM,an) = IS_Common_Report("REMIND","IND31","Total",cott_REM,an)
-                                                    / IS_Common_Report("REMIND","IND31","Total",cott_REM,"2025");
+                                                       / IS_Common_Report("REMIND","IND31","Total",cott_REM,"2025");
 
 * OPEN-GEM
 * Production
@@ -527,9 +527,50 @@ theta_dmpr_REMIND(pr,"IND31",euc27,an)$(an.val >= 2025 and (not pr_is(pr)))
                                                              / (1 - theta_dmpr("IND17","IND31",euc27,an)
                                                                   - theta_dmpr("IND18","IND31",euc27,an));
 
+parameter
+beta_share_REMIND(pr,cott,cutt,stime)
+delta_share_REMIND(pr,cott,stime)
+;
+
+* Imports of EU from ROW or Exports ROW to EU
+beta_share_REMIND("IND17",euc27,"ROW",an)$(an.val >= 2025) = betashare("IND17",euc27,"ROW",an)**(sigmai("IND17",euc27,an))
+                                                           * ( IS_Common_Report("REMIND","Imports","Total","EUR",an)
+                                                              /IS_Common_Report("REMIND","Imports","Total","EUR","2025"))
+                                                           / ( IS_Common_Report("OPEN-GEM","Imports","Total","EUR",an)
+                                                              /IS_Common_Report("OPEN-GEM","Imports","Total","EUR","2025"));
+
+beta_share_REMIND("IND18",euc27,"ROW",an)$(an.val >= 2025) = betashare("IND18",euc27,"ROW",an)**(sigmai("IND18",euc27,an))
+                                                           * ( IS_Common_Report("REMIND","Imports","Total","EUR",an)
+                                                              /IS_Common_Report("REMIND","Imports","Total","EUR","2025"))
+                                                           / ( IS_Common_Report("OPEN-GEM","Imports","Total","EUR",an)
+                                                              /IS_Common_Report("OPEN-GEM","Imports","Total","EUR","2025"));
+
+beta_share_REMIND("IND17",euc27,eu27,an)$(an.val >= 2025)   = betashare("IND17",euc27,eu27,an)**(sigmai("IND17",euc27,an))
+                                                             * (1 - beta_share_REMIND("IND17",euc27,"ROW",an))
+                                                             / (1 - betashare("IND17",euc27,"ROW",an)**(sigmai("IND17",euc27,an)));
+
+
+beta_share_REMIND("IND18",euc27,eu27,an)$(an.val >= 2025)   = betashare("IND18",euc27,eu27,an)**(sigmai("IND18",euc27,an))
+                                                             * (1 - beta_share_REMIND("IND18",euc27,"ROW",an))
+                                                             / (1 - betashare("IND18",euc27,"ROW",an)**(sigmai("IND18",euc27,an)));
+
+
+* Imports of ROW from EU or Exports EU to ROW
+delta_share_REMIND("IND17","ROW",an)$(an.val >= 2025)        = deltashare("IND17","ROW",an)
+                                                           * (( IS_Common_Report("REMIND","Imports","Total","ROW",an)
+                                                              /IS_Common_Report("REMIND","Imports","Total","ROW","2025"))
+                                                           / ( IS_Common_Report("OPEN-GEM","Imports","Total","ROW",an)
+                                                              /IS_Common_Report("OPEN-GEM","Imports","Total","ROW","2025")))**(0.10);
+
+
+delta_share_REMIND("IND18","ROW",an)$(an.val >= 2025)        = deltashare("IND18","ROW",an)
+                                                           * (( IS_Common_Report("REMIND","Imports","Total","ROW",an)
+                                                              /IS_Common_Report("REMIND","Imports","Total","ROW","2025"))
+                                                           / ( IS_Common_Report("OPEN-GEM","Imports","Total","ROW",an)
+                                                              /IS_Common_Report("OPEN-GEM","Imports","Total","ROW","2025")))**(0.10);
 
 * Unloading main parameters for the Link
-$if %sw_REMIND% == "0"     execute_unload    '%path%\External_Links\Remind\OPENGEM_REMIND_input.gdx',  theta_dmpr_REMIND;
+$if %sw_REMIND% == "0"     execute_unload    '%path%\External_Links\Remind\OPENGEM_REMIND_input.gdx',  theta_dmpr_REMIND, beta_share_REMIND, delta_share_REMIND;
 
 
 
